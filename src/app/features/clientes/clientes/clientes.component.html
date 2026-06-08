@@ -1,0 +1,55 @@
+<div class="page-header">
+  <h2><i class="fa-solid fa-users" style="color: var(--accent-amber);"></i> DIRECTORIO <span style="color: var(--accent-amber);">DE CLIENTES</span></h2>
+  <button class="btn-electric btn-small" disabled style="opacity:0.5; cursor:not-allowed;" title="Próximamente">
+    <i class="fa-solid fa-plus"></i> Nuevo Cliente
+  </button>
+</div>
+
+<div *ngIf="loading" class="loading-state">
+  <i class="fa-solid fa-circle-notch fa-spin"></i> Cargando datos desde PostgreSQL...
+</div>
+
+<div *ngIf="error" class="error-state">
+  <i class="fa-solid fa-triangle-exclamation"></i> Error al cargar: {{error.message}}
+</div>
+
+<div class="glass-panel table-container" *ngIf="!loading && !error">
+  <table class="electric-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nombre del Cliente</th>
+        <th>Cédula/Cuenta</th>
+        <th>Dirección</th>
+        <th>Medidor Asignado</th>
+        <th>Estado</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let cliente of clientes">
+        <td>#{{ cliente.id }}</td>
+        <td class="client-name">{{ cliente.nombre }}</td>
+        <td><span class="badge badge-outline">{{ cliente.cedula }}</span></td>
+        <td class="address-cell">{{ cliente.direccion }}</td>
+        <td>
+          <div *ngIf="cliente.medidores && cliente.medidores.length > 0">
+            <span class="badge-meter"><i class="fa-solid fa-gauge"></i> {{ cliente.medidores[0].codigo }}</span>
+          </div>
+          <span *ngIf="!cliente.medidores || cliente.medidores.length === 0" class="text-muted">Sin Medidor</span>
+        </td>
+        <td>
+          <span class="status-indicator active" *ngIf="cliente.medidores && cliente.medidores.length > 0 && cliente.medidores[0].estado === 'Activo'">Activo</span>
+        </td>
+        <td>
+          <a [routerLink]="['/dashboard/clientes', cliente.id]" class="action-btn view-btn" title="Ver Detalles">
+            <i class="fa-solid fa-eye"></i>
+          </a>
+          <button class="action-btn report-btn" title="Reportar Fraude (Próximamente)" disabled style="opacity:0.5; cursor:not-allowed;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

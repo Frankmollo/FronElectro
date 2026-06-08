@@ -1,0 +1,51 @@
+<div class="login-container">
+  <div class="glass-panel login-box">
+    <div class="logo-area">
+      <i class="fa-solid fa-bolt logo-icon"></i>
+      <h2>Cía. Eléctrica LOS TRES</h2>
+      <p class="subtitle">Portal Administrativo ERP</p>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" #loginForm="ngForm">
+      <div class="form-group">
+        <label for="correo">
+          <i class="fa-solid fa-envelope"></i> Correo Electrónico
+        </label>
+        <input 
+          type="email" 
+          id="correo" 
+          name="correo" 
+          [(ngModel)]="correo" 
+          required 
+          placeholder="ejemplo@lostres.com"
+          class="glass-input"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="password">
+          <i class="fa-solid fa-lock"></i> Contraseña
+        </label>
+        <input 
+          type="password" 
+          id="password" 
+          name="password" 
+          [(ngModel)]="password" 
+          required 
+          placeholder="••••••••"
+          class="glass-input"
+        >
+      </div>
+
+      <div *ngIf="errorMsg" class="error-msg" style="color: var(--hot-red); font-size: 0.9rem; margin-bottom: 15px;">
+        <i class="fa-solid fa-circle-exclamation"></i> {{ errorMsg }}
+      </div>
+
+      <button type="submit" class="btn-amber login-btn" [disabled]="!loginForm.valid || loading">
+        <i class="fa-solid fa-spinner fa-spin" *ngIf="loading"></i>
+        <i class="fa-solid fa-right-to-bracket" *ngIf="!loading"></i> 
+        {{ loading ? 'Autenticando...' : 'Iniciar Sesión' }}
+      </button>
+    </form>
+  </div>
+</div>

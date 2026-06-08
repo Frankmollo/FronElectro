@@ -1,0 +1,88 @@
+/* Tema Eléctrico Corporativo - Los Tres */
+@import '@fortawesome/fontawesome-free/css/all.min.css';
+
+:root {
+  /* Colores principales */
+  --bg-dark: #0b1121;
+  --bg-panel: rgba(15, 23, 42, 0.7);
+  --primary-cyan: #00f2fe;
+  --primary-cyan-hover: #4facfe;
+  --accent-amber: #f59e0b;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  
+  /* Bordes Glassmorphism */
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-glow: rgba(245, 158, 11, 0.4); /* Amber glow */
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', 'Roboto', sans-serif;
+  background-color: var(--bg-dark);
+  color: var(--text-main);
+  background-image: 
+    radial-gradient(circle at 15% 50%, rgba(245, 158, 11, 0.08), transparent 25%),
+    radial-gradient(circle at 85% 30%, rgba(255, 255, 255, 0.05), transparent 25%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* Clases de Utilidad - Glassmorphism */
+.glass-panel {
+  background: var(--bg-panel);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s ease;
+}
+
+.glass-panel:hover {
+  border-color: var(--glass-glow);
+  box-shadow: 0 4px 30px rgba(245, 158, 11, 0.2);
+}
+
+/* Botones Neon (Original Cyan) */
+.btn-electric {
+  background: linear-gradient(135deg, var(--primary-cyan), var(--primary-cyan-hover));
+  color: #000;
+  font-weight: 600;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
+}
+
+.btn-electric:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 25px rgba(0, 242, 254, 0.6);
+}
+
+/* Botones Amber (Blanco y Amarillo) */
+.btn-amber {
+  background: linear-gradient(135deg, var(--accent-amber), #fbbf24);
+  color: #111;
+  font-weight: 600;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
+}
+
+.btn-amber:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 25px rgba(245, 158, 11, 0.6);
+}
+
+/* Tipografía global */
+h1, h2, h3 {
+  color: #fff;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}

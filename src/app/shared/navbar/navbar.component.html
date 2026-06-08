@@ -1,0 +1,102 @@
+<header class="navbar glass-panel">
+  <div class="navbar-left">
+    <button type="button" class="nav-btn menu-toggle" (click)="layout.toggleSidebar()" [attr.aria-label]="menuOpen ? 'Cerrar menú' : 'Abrir menú'" [attr.aria-expanded]="menuOpen">
+      <i class="fa-solid" [class.fa-bars]="!menuOpen" [class.fa-xmark]="menuOpen"></i>
+    </button>
+    <div class="search-container">
+      <div class="search-bar">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Buscar cliente, medidor o alerta..." (input)="onSearchInput($event)" (blur)="closeDropdown()" (focus)="showDropdown = true">
+      </div>
+      
+      <!-- Búsqueda Desplegable -->
+      <div class="search-dropdown glass-panel" *ngIf="showDropdown && (isSearching || searchResults.length > 0)">
+        <div class="search-loading" *ngIf="isSearching">
+          <i class="fa-solid fa-spinner fa-spin"></i> Buscando en toda la red...
+        </div>
+        
+        <div class="search-results" *ngIf="!isSearching && searchResults.length > 0">
+          <div class="search-result-item" *ngFor="let result of searchResults">
+            <div class="result-info">
+              <span class="result-name">{{ result.clienteNombre }}</span>
+              <span class="result-cedula"><i class="fa-solid fa-id-card"></i> {{ result.clienteCedula }}</span>
+              <span class="result-medidor"><i class="fa-solid fa-gauge"></i> {{ result.medidorCodigo }}</span>
+            </div>
+            <div class="result-badges">
+              <span class="badge-pill badge-expediente" [ngClass]="result.tieneExpediente ? 'has-exp' : 'no-exp'" (click)="result.tieneExpediente && result.expedienteId ? goToExpediente(result.expedienteId) : null" title="Expediente de Hurto">
+                <i class="fa-solid" [ngClass]="result.tieneExpediente ? 'fa-folder-open' : 'fa-folder'"></i>
+                {{ result.tieneExpediente ? 'Expediente Activo' : 'Sin Expediente' }}
+              </span>
+              <span class="badge-pill badge-docs" [ngClass]="result.documentosCount > 0 ? 'has-docs' : 'no-docs'" (click)="goToDocumentos(result.medidorCodigo)" title="Documentos Físicos">
+                <i class="fa-solid fa-file-pdf"></i>
+                {{ result.documentosCount }} Doc(s)
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="search-empty" *ngIf="!isSearching && searchResults.length === 0 && (searchQuery | async)">
+          No se encontraron resultados para su búsqueda.
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="navbar-right">
+    <button class="nav-btn">
+      <i class="fa-regular fa-bell"></i>
+      <span class="badge">3</span>
+    </button>
+    <div class="user-profile">
+      <div class="avatar">
+        <i class="fa-solid fa-user-tie"></i>
+      </div>
+      <div class="user-info">
+        <span class="name">{{ userName }}</span>
+        <span class="role">{{ userRole }}</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Modal Flotante de Detalles -->
+<div class="search-modal-overlay" *ngIf="showDetailsModal" (click)="closeModal()">
+  <div class="search-modal-content glass-panel" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ selectedTitle }}</h3>
+      <button class="close-btn" (click)="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    
+    <div class="modal-body" *ngIf="selectedDetails">
+      
+      <!-- Detalle de Expediente -->
+      <div *ngIf="detailsType === 'expediente'" class="expediente-detail">
+        <div class="detail-row"><span class="label">Código:</span> <span class="val">{{ selectedDetails.codigo }}</span></div>
+        <div class="detail-row"><span class="label">Estado:</span> <span class="badge-pill has-exp">{{ selectedDetails.estado }}</span></div>
+        <div class="detail-row"><span class="label">Prioridad:</span> <span class="val">{{ selectedDetails.prioridad }}</span></div>
+        <div class="detail-row"><span class="label">Irregularidad:</span> <span class="val">{{ selectedDetails.tipo_irregularidad }}</span></div>
+        <div class="detail-row"><span class="label">Técnico:</span> <span class="val">{{ selectedDetails.tecnico_asignado || 'Sin Asignar' }}</span></div>
+        <div class="detail-row"><span class="label">Fecha Apertura:</span> <span class="val">{{ selectedDetails.fecha_apertura | date:'mediumDate' }}</span></div>
+        <div class="detail-row"><span class="label">Monto (Bs.):</span> <span class="val">{{ selectedDetails.monto_recuperar || 0 }}</span></div>
+        <div class="detail-row full-width" *ngIf="selectedDetails.observaciones">
+          <span class="label">Observaciones:</span>
+          <p class="val-text">{{ selectedDetails.observaciones }}</p>
+        </div>
+      </div>
+
+      <!-- Detalle de Documentos -->
+      <div *ngIf="detailsType === 'documentos'" class="documentos-detail">
+        <div class="doc-item" *ngFor="let doc of selectedDetails">
+          <i class="fa-solid fa-file-pdf doc-icon"></i>
+          <div class="doc-info">
+            <span class="doc-name">{{ doc.fileName }}</span>
+            <span class="doc-meta">{{ doc.fileSize / 1024 | number:'1.0-0' }} KB</span>
+          </div>
+        </div>
+        <div *ngIf="selectedDetails.length === 0" class="search-empty">
+          No se encontraron documentos físicos.
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</div>

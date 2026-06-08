@@ -1,0 +1,95 @@
+.page-header {
+  margin-bottom: 25px;
+}
+
+.page-header h2 {
+  margin: 0 0 5px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-main);
+}
+
+.subtitle {
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.loading-state {
+  text-align: center;
+  padding: 50px;
+  font-size: 1.1rem;
+  color: var(--text-muted);
+}
+
+.table-container {
+  overflow-x: auto;
+  padding: 0;
+}
+
+.electric-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.electric-table th {
+  padding: 15px 20px;
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.electric-table td {
+  padding: 15px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  vertical-align: middle;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.badge-meter {
+  background: rgba(0, 242, 254, 0.15);
+  color: var(--primary-cyan);
+}
+
+.status-indicator {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+
+.status-indicator.active {
+  background: var(--success-green);
+  box-shadow: 0 0 5px var(--success-green);
+}
+
+.status-indicator.inactive {
+  background: var(--text-muted);
+}
+
+.client-link {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.3s ease;
+}
+
+.client-link:hover {
+  color: var(--primary-cyan);
+}
+
+.text-muted {
+  color: var(--text-muted);
+}

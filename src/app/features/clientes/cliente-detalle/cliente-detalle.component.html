@@ -1,0 +1,57 @@
+<div class="page-header">
+  <h2>
+    <a routerLink="/dashboard/clientes" class="back-link"><i class="fa-solid fa-arrow-left"></i></a>
+    Detalle de Cliente
+  </h2>
+  <p class="subtitle">Información completa y medidores asociados.</p>
+</div>
+
+<div *ngIf="loading" class="loading-state">
+  <i class="fa-solid fa-circle-notch fa-spin"></i> Cargando información...
+</div>
+
+<div *ngIf="!loading && cliente" class="detail-container">
+  <!-- Info Tarjeta -->
+  <div class="glass-panel info-card">
+    <div class="avatar-large"><i class="fa-solid fa-user"></i></div>
+    <h3>{{ cliente.nombre }}</h3>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="label">Cédula / Cuenta</span>
+        <span class="value">{{ cliente.cedula || 'N/A' }}</span>
+      </div>
+      <div class="info-item">
+        <span class="label">Dirección</span>
+        <span class="value">{{ cliente.direccion || 'Sin dirección registrada' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Medidores Asignados -->
+  <div class="glass-panel medidores-section">
+    <h3><i class="fa-solid fa-bolt"></i> Medidores Asignados ({{ cliente.medidores.length }})</h3>
+    <table class="electric-table mt-3" *ngIf="cliente.medidores.length > 0">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Tipo</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let med of cliente.medidores">
+          <td><span class="badge badge-meter"><i class="fa-solid fa-gauge-high"></i> {{ med.codigo }}</span></td>
+          <td>{{ med.tipo || 'Desconocido' }}</td>
+          <td>
+            <span class="status-indicator active" *ngIf="med.estado === 'Activo'"></span>
+            <span class="status-indicator inactive" *ngIf="med.estado !== 'Activo'"></span>
+            {{ med.estado || 'Inactivo' }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div *ngIf="cliente.medidores.length === 0" class="empty-state">
+      No hay medidores asignados a este cliente.
+    </div>
+  </div>
+</div>

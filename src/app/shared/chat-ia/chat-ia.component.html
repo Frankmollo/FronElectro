@@ -1,0 +1,86 @@
+<!-- Botón Flotante -->
+<div class="chat-fab-container" [ngClass]="{'hidden': isOpen}">
+  <button class="chat-fab-btn" (click)="toggleChat()">
+    <i class="fa-solid fa-wand-magic-sparkles"></i> Consultar IA
+  </button>
+</div>
+
+<!-- Ventana de Chat -->
+<div class="chat-window-container" [ngClass]="{'open': isOpen}">
+  <!-- Header -->
+  <div class="chat-header">
+    <div class="header-info">
+      <i class="fa-solid fa-robot"></i>
+      <div>
+        <h4>Copiloto Inteligente</h4>
+        <small>Llama 3 (Groq)</small>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button class="close-btn" title="Nuevo Chat" (click)="nuevoChat()" *ngIf="messages.length > 1">
+        <i class="fa-solid fa-broom"></i>
+      </button>
+      <button class="close-btn" title="Cerrar" (click)="toggleChat()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mensajes -->
+  <div class="chat-messages" #scrollMe>
+    <div *ngFor="let msg of messages" class="message-wrapper" [ngClass]="msg.role">
+      <div class="message-bubble">
+        <p>{{ msg.content }}</p>
+        <span class="timestamp">{{ msg.timestamp | date:'shortTime' }}</span>
+      </div>
+    </div>
+    
+    <!-- Suggestions (Solo inicial) -->
+    <div class="chat-suggestions" *ngIf="messages.length === 1">
+      <p class="suggestions-title" *ngIf="selectedCategory === 'none'">¿Sobre qué área quieres consultar?</p>
+      
+      <div class="suggestions-list" *ngIf="selectedCategory === 'none'" style="display:flex; flex-direction:row; gap:10px;">
+        <button class="suggestion-chip" style="flex:1; text-align:center;" (click)="selectedCategory = 'empresarial'">
+          <i class="fa-solid fa-building" style="margin-right:5px"></i> Empresarial
+        </button>
+        <button class="suggestion-chip" style="flex:1; text-align:center;" (click)="selectedCategory = 'hurtos'">
+          <i class="fa-solid fa-bolt-lightning" style="margin-right:5px"></i> Hurtos
+        </button>
+      </div>
+
+      <div *ngIf="selectedCategory !== 'none'">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+          <button style="background:none; border:none; color:var(--accent-amber); cursor:pointer;" (click)="selectedCategory = 'none'">
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+          <p class="suggestions-title" style="margin:0; flex:1; text-align:left;">Opciones de {{ selectedCategory === 'empresarial' ? 'Empresarial' : 'Hurtos' }}:</p>
+        </div>
+        <div class="suggestions-list">
+          <button *ngFor="let suggestion of currentSuggestions" class="suggestion-chip" (click)="useSuggestion(suggestion)" [disabled]="isLoading">
+            {{ suggestion }}
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- Animación de cargando -->
+    <div *ngIf="isLoading" class="message-wrapper ia">
+      <div class="message-bubble loading-bubble">
+        <div class="dot-typing"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Input -->
+  <div class="chat-input-area">
+    <input 
+      type="text" 
+      [(ngModel)]="userInput" 
+      (keyup.enter)="sendMessage()" 
+      placeholder="Pregúntale a la IA..." 
+      [disabled]="isLoading"
+    />
+    <button class="send-btn" (click)="sendMessage()" [disabled]="isLoading || !userInput">
+      <i class="fa-solid fa-paper-plane"></i>
+    </button>
+  </div>
+</div>

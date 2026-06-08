@@ -1,0 +1,48 @@
+<div class="page-header">
+  <h2><i class="fa-solid fa-bolt" style="color: var(--accent-amber);"></i> DIRECTORIO <span style="color: var(--accent-amber);">DE MEDIDORES</span></h2>
+  <p class="subtitle">Gestiona todos los dispositivos instalados en la red eléctrica.</p>
+</div>
+
+<div *ngIf="loading" class="loading-state">
+  <i class="fa-solid fa-circle-notch fa-spin"></i> Cargando medidores...
+</div>
+
+<div class="glass-panel table-container" *ngIf="!loading">
+  <table class="electric-table">
+    <thead>
+      <tr>
+        <th>Código de Medidor</th>
+        <th>Tipo</th>
+        <th>Estado</th>
+        <th>Cliente Asignado</th>
+        <th>Documentos</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let med of medidores">
+        <td>
+          <span class="badge badge-meter">
+            <i class="fa-solid fa-gauge-high"></i> {{ med.codigo }}
+          </span>
+        </td>
+        <td>{{ med.tipo || 'Desconocido' }}</td>
+        <td>
+          <span class="status-indicator active" *ngIf="med.estado === 'Activo'"></span>
+          <span class="status-indicator inactive" *ngIf="med.estado !== 'Activo'"></span>
+          {{ med.estado || 'Inactivo' }}
+        </td>
+        <td>
+          <a *ngIf="med.cliente" [routerLink]="['/dashboard/clientes', med.cliente.id]" class="client-link">
+            <i class="fa-solid fa-user"></i> {{ med.cliente.nombre }}
+          </a>
+          <span *ngIf="!med.cliente" class="text-muted">Sin asignar</span>
+        </td>
+        <td>
+          <a [routerLink]="['/dashboard/documentos']" [queryParams]="{ meterId: med.codigo }" class="client-link">
+            <i class="fa-solid fa-folder-open"></i> Ver docs
+          </a>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

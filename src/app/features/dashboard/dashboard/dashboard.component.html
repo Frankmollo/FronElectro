@@ -1,0 +1,178 @@
+<div class="dashboard-layout">
+  <div class="sidebar-backdrop" [class.visible]="sidebarOpen" (click)="layout.closeSidebar()" aria-hidden="true"></div>
+  <app-sidebar></app-sidebar>
+  
+  <div class="main-content" [class.sidebar-open]="sidebarOpen">
+    <app-navbar></app-navbar>
+    
+    <div class="content-area">
+      <div class="glass-panel welcome-card" *ngIf="isDashboardHome">
+        <h2><i class="fa-solid fa-chart-line" style="color: var(--accent-amber);"></i> BIENVENIDO <span style="color: var(--accent-amber);">AL PANEL DE CONTROL</span></h2>
+        <p class="welcome-subtitle">Elija un módulo para ver su resumen. Pulse de nuevo el botón activo para entrar al área de trabajo.</p>
+
+        <div class="module-nav" role="tablist" aria-label="Módulos del sistema">
+          <button
+            *ngFor="let m of modules"
+            type="button"
+            class="module-nav-btn"
+            [class.module-nav-btn--empresarial]="m.id === 'empresarial'"
+            [class.module-nav-btn--documental]="m.id === 'documental'"
+            [class.module-nav-btn--fraude]="m.id === 'fraude'"
+            [class.active]="activeModule === m.id"
+            (click)="setModule(m.id)"
+            [attr.aria-selected]="activeModule === m.id">
+            <i class="fa-solid" [ngClass]="m.icon"></i>
+            <span class="module-nav-label">{{ m.short }}</span>
+            <span class="module-nav-desc">{{ m.desc }}</span>
+          </button>
+        </div>
+
+        <!-- VISTA EMPRESARIAL -->
+        <ng-container *ngIf="activeModule === 'empresarial'">
+        <div class="module-section-header module-section-header--empresarial">
+          <h3><i class="fa-solid fa-building"></i> Gestión Empresarial</h3>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="goToModule('/dashboard/clientes')">
+            Ir a Clientes <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+        <div class="stats-grid" *ngIf="!loading">
+          <div class="stat-card glass-panel">
+            <i class="fa-solid fa-users"></i>
+            <div class="stat-info">
+              <h3>{{ stats.totalClientes | number }}</h3>
+              <p>Clientes Activos</p>
+            </div>
+          </div>
+          <div class="stat-card glass-panel">
+            <i class="fa-solid fa-gauge-high"></i>
+            <div class="stat-info">
+              <h3>{{ stats.totalMedidores | number }}</h3>
+              <p>Medidores Conectados</p>
+            </div>
+          </div>
+          <div class="stat-card glass-panel">
+            <i class="fa-solid fa-bolt"></i>
+            <div class="stat-info">
+              <h3>{{ stats.medidoresActivos | number }}</h3>
+              <p>Medidores Activos</p>
+            </div>
+          </div>
+          <div class="stat-card glass-panel alert-card">
+            <i class="fa-solid fa-user-shield"></i>
+            <div class="stat-info">
+              <h3>{{ stats.totalUsuarios | number }}</h3>
+              <p>Analistas Activos</p>
+            </div>
+          </div>
+          <div class="stat-card glass-panel alert-card" style="cursor: pointer;" onclick="window.open('http://localhost:8501', '_blank')">
+            <i class="fa-solid fa-brain"></i>
+            <div class="stat-info">
+              <h3>IA</h3>
+              <p>Abrir Asistente Analítico <i class="fa-solid fa-external-link-alt" style="font-size: 0.8rem;"></i></p>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="loading" style="padding: 20px; color: var(--text-muted);">
+          <i class="fa-solid fa-circle-notch fa-spin"></i> Cargando estadísticas empresariales...
+        </div>
+        </ng-container>
+
+        <!-- VISTA DOCUMENTAL -->
+        <ng-container *ngIf="activeModule === 'documental'">
+        <div class="module-section-header module-section-header--documental">
+          <h3><i class="fa-solid fa-folder-tree"></i> Gestión Documental</h3>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="goToModule('/dashboard/documentos')">
+            Ir a Documentos <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+        <div class="stats-grid" *ngIf="!loadingDms">
+          <a routerLink="/dashboard/documentos" class="stat-card glass-panel" style="text-decoration:none;color:inherit;cursor:pointer">
+            <i class="fa-solid fa-file-lines" style="color: var(--primary-cyan);"></i>
+            <div class="stat-info">
+              <h3>{{ dmsTotalDocumentos | number }}</h3>
+              <p>Documentos Almacenados</p>
+            </div>
+          </a>
+          <a routerLink="/dashboard/documentos/subir" class="stat-card glass-panel" style="text-decoration:none;color:inherit;cursor:pointer">
+            <i class="fa-solid fa-cloud-arrow-up" style="color: var(--accent);"></i>
+            <div class="stat-info">
+              <h3>+</h3>
+              <p>Subir Nuevo Documento</p>
+            </div>
+          </a>
+        </div>
+        <div *ngIf="loadingDms" style="padding: 12px; color: var(--text-muted); font-size: 12px;">
+          <i class="fa-solid fa-circle-notch fa-spin"></i> Cargando documentos...
+        </div>
+        </ng-container>
+
+        <!-- VISTA FRAUDE -->
+        <ng-container *ngIf="activeModule === 'fraude'">
+        <div class="module-section-header module-section-header--fraude">
+          <h3><i class="fa-solid fa-triangle-exclamation"></i> Control de Fraudes y Hurtos</h3>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="goToModule('/dashboard/fraude/cuentas')">
+            Ir a Fraude <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <div *ngIf="loadingFraude" style="padding: 20px; color: var(--text-muted);">
+          <i class="fa-solid fa-circle-notch fa-spin"></i> Cargando estadísticas...
+        </div>
+
+        <ng-container *ngIf="!loadingFraude">
+          <p *ngIf="fraudeOffline" style="margin:0 0 12px;font-size:0.8rem;color:var(--text-muted)">
+            Servicio de fraude no disponible — mostrando valores en cero.
+          </p>
+          <p *ngIf="!fraudeOffline && fraudeStats.reportesProcesados > 0" style="margin:0 0 14px;font-size:0.82rem;color:var(--text-muted)">
+            Resumen de {{ fraudeStats.reportesProcesados }} reporte(s) Excel procesado(s).
+          </p>
+          <div class="stats-grid">
+            <div class="stat-card glass-panel">
+              <i class="fa-solid fa-magnifying-glass-chart"></i>
+              <div class="stat-info">
+                <h3>{{ fraudeStats.cuentasAnalizadas | number }}</h3>
+                <p>Cuentas Analizadas</p>
+              </div>
+            </div>
+            <div class="stat-card glass-panel" style="border-left: 4px solid var(--danger, #f85149);">
+              <i class="fa-solid fa-user-secret" style="color: var(--danger, #f85149); background: rgba(248, 81, 73, 0.1);"></i>
+              <div class="stat-info">
+                <h3 style="color: var(--danger, #f85149);">{{ fraudeStats.sospechosos | number }}</h3>
+                <p>Cuentas Sospechosas</p>
+              </div>
+            </div>
+            <div class="stat-card glass-panel alert-card">
+              <i class="fa-solid fa-folder-open"></i>
+              <div class="stat-info">
+                <h3>{{ fraudeStats.expedientes | number }}</h3>
+                <p>Expedientes</p>
+              </div>
+            </div>
+            <div class="stat-card glass-panel">
+              <i class="fa-solid fa-bolt" style="color: var(--warning, #d29922); background: rgba(210, 153, 34, 0.1);"></i>
+              <div class="stat-info">
+                <h3>{{ fraudeStats.energiaDesviadaKwh | number:'1.0-0' }} <span style="font-size:0.75rem;">kWh</span></h3>
+                <p>Energía Desviada</p>
+              </div>
+            </div>
+            <div class="stat-card glass-panel" style="border-left: 4px solid var(--success, #3fb950);">
+              <i class="fa-solid fa-money-bill-trend-up" style="color: var(--success, #3fb950); background: rgba(63, 185, 80, 0.1);"></i>
+              <div class="stat-info">
+                <h3 style="color: var(--success, #3fb950);">${{ fraudeStats.montoRecuperar | number:'1.0-0' }}</h3>
+                <p>Monto a Recuperar</p>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+        </ng-container>
+
+      </div>
+
+      <!-- Aquí irá el router-outlet para las vistas hijas (Clientes, Medidores, etc) -->
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+  
+  <!-- Copiloto IA (Flotante) -->
+  <app-chat-ia></app-chat-ia>
+</div>

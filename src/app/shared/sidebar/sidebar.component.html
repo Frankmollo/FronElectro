@@ -1,0 +1,87 @@
+<aside class="sidebar glass-panel" [class.open]="sidebarOpen" aria-label="Menú principal">
+  <div class="sidebar-header">
+    <div class="sidebar-brand">
+      <i class="fa-solid fa-bolt logo"></i>
+      <h2>LOS TRES</h2>
+    </div>
+    <button type="button" class="sidebar-close" (click)="layout.closeSidebar()" aria-label="Cerrar menú">
+      <i class="fa-solid fa-chevron-left"></i>
+    </button>
+  </div>
+  
+  <nav class="sidebar-nav">
+    <ul>
+      <li>
+        <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
+          <i class="fa-solid fa-house"></i> Inicio
+        </a>
+      </li>
+      <ng-container *ngIf="userRole === 'maestro'">
+        <li class="section-title">ADMINISTRACIÓN</li>
+        <li>
+          <a routerLink="/dashboard/usuarios" routerLinkActive="active">
+            <i class="fa-solid fa-user-shield"></i> Accesos y Roles
+          </a>
+        </li>
+      </ng-container>
+      <li class="section-title" style="margin-top: 15px;">GESTIÓN <span style="color: var(--accent-amber);">EMPRESARIAL</span></li>
+      <li>
+        <a routerLink="/dashboard/clientes" routerLinkActive="active" [routerLinkActiveOptions]="{exact: false}">
+          <i class="fa-solid fa-users"></i> Clientes
+        </a>
+      </li>
+      <li>
+        <a routerLink="/dashboard/medidores" routerLinkActive="active" [routerLinkActiveOptions]="{exact: false}">
+          <i class="fa-solid fa-gauge-high"></i> Medidores
+        </a>
+      </li>
+
+      <li class="section-title" style="margin-top: 15px;">GESTIÓN <span style="color: var(--accent-amber);">DOCUMENTAL</span></li>
+      <li>
+        <a routerLink="/dashboard/documentos" routerLinkActive="active" [routerLinkActiveOptions]="{exact: false}">
+          <i class="fa-solid fa-folder-tree"></i> Documentos
+        </a>
+      </li>
+      <li>
+        <a routerLink="/dashboard/documentos/subir" routerLinkActive="active">
+          <i class="fa-solid fa-cloud-arrow-up"></i> Subir documento
+        </a>
+      </li>
+
+      <li class="section-title" style="margin-top: 15px;">DETECCIÓN <span style="color: var(--accent-amber);">DE HURTOS</span></li>
+      <li>
+        <a routerLink="/dashboard/fraude/upload" routerLinkActive="active">
+          <i class="fa-solid fa-file-arrow-up"></i> Cargar reporte
+        </a>
+      </li>
+      <li>
+        <a routerLink="/dashboard/fraude/cuentas" routerLinkActive="active">
+          <i class="fa-solid fa-magnifying-glass"></i> Cuentas sospechosas
+        </a>
+      </li>
+      <li>
+        <a routerLink="/dashboard/fraude/expedientes" routerLinkActive="active">
+          <i class="fa-solid fa-folder-open"></i> Expedientes
+        </a>
+      </li>
+      <li>
+        <a routerLink="/dashboard/fraude/reportes" routerLinkActive="active">
+          <i class="fa-solid fa-chart-column"></i> Reportes
+        </a>
+      </li>
+
+      <li class="section-title" style="margin-top: 15px;">INTELIGENCIA <span style="color: var(--accent-amber);">ARTIFICIAL</span></li>
+      <li>
+        <a href="#" (click)="openChat($event)" class="ai-link">
+          <i class="fa-solid fa-brain"></i> Asistente de IA <i class="fa-solid fa-external-link-alt" style="font-size: 0.7rem; margin-left: auto;"></i>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button class="logout-btn" (click)="logout()">
+      <i class="fa-solid fa-arrow-right-from-bracket"></i> Salir
+    </button>
+  </div>
+</aside>
