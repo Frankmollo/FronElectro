@@ -124,6 +124,25 @@ import { AuthService } from '../../../core/auth.service';
             </div>
           </div>
         </div>
+
+        <!-- CÓMO FUNCIONA -->
+        <div class="card" style="margin-top: 16px;">
+          <div class="card__header">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+            MOTOR DE ANÁLISIS: ISOLATION FOREST
+          </div>
+          <div class="card__body" style="font-size: 12px; color: var(--text-muted); line-height: 1.6;">
+            <p style="margin-bottom: 8px; color: var(--text-primary); font-weight: 600;">Algoritmo Matemático (Sin conexión a internet)</p>
+            <ol style="padding-left: 16px; margin: 0; display: flex; flex-direction: column; gap: 6px;">
+              <li><strong>Convierte el Excel</strong> en una tabla virtual y revisa que existan las columnas de voltajes, corrientes y consumo mensual.</li>
+              <li><strong>Feature Engineering:</strong> Crea nuevas columnas matemáticas (Promedios, desequilibrios porcentuales entre fases y relación de KWH por KW de potencia).</li>
+              <li><strong>Pasa el "Antivirus" (Isolation Forest):</strong> Mete esos datos a un algoritmo de detección de anomalías que aísla estadísticamente a los medidores que se comportan raro en comparación con el 95% de la población normal.</li>
+              <li><strong>Devuelve un JSON:</strong> Retorna la lista de cuentas atrapadas en esa red estadística.</li>
+            </ol>
+          </div>
+        </div>
       </div>
 
       <!-- HISTORIAL -->

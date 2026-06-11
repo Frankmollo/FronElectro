@@ -180,17 +180,33 @@
 .stat-card {
   display: flex;
   align-items: center;
-  padding: 20px;
+  padding: 20px 24px;
   gap: 20px;
+  background: #1c2128 !important; /* Fondo oscuro sólido del mockup */
+  backdrop-filter: none !important;
+  border: 1px solid #30363d !important;
+  border-top: 2px solid var(--accent-amber, #f5a623) !important; /* Borde superior por defecto */
+  border-radius: 8px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Si la tarjeta ya tiene un borde izquierdo de color, quitamos el amarillo superior */
+.stat-card[style*="border-left"] {
+  border-top: 1px solid #30363d !important;
 }
 
 .stat-card i {
-  font-size: 2.5rem;
+  font-size: 1.8rem;
   color: var(--primary-cyan);
   background: rgba(0, 242, 254, 0.1);
-  padding: 15px;
-  border-radius: 12px;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px; /* Efecto Squircle del mockup */
   flex-shrink: 0;
+  padding: 0;
 }
 
 .stat-card.alert-card i {
@@ -198,15 +214,24 @@
   background: rgba(245, 158, 11, 0.1);
 }
 
+.stat-info {
+  display: flex;
+  flex-direction: column;
+}
+
 .stat-info h3 {
-  margin: 0;
-  font-size: 1.8rem;
+  margin: 0 0 6px 0;
+  font-size: 1.85rem;
+  color: #ffffff;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .stat-info p {
-  margin: 5px 0 0 0;
-  color: var(--text-muted);
-  font-size: 0.9rem;
+  margin: 0;
+  color: #8b949e; /* Color grisáceo sutil del mockup */
+  font-size: 0.85rem;
+  font-weight: 500;
 }
 
 @media (max-width: 768px) {

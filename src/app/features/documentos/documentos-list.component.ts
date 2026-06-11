@@ -73,7 +73,10 @@ import { DocumentResponse, DocumentStatus, UpdateDocumentRequest } from '../../c
           <tbody>
             <tr *ngFor="let doc of documentos">
               <td>
-                <div style="font-weight:600;font-size:12px">{{ doc.fileName }}</div>
+                <div style="font-weight:600;font-size:12px">
+                  {{ doc.fileName }}
+                  <i *ngIf="doc.blockchainTxHash" class="fa-solid fa-shield-halved" style="color:#4caf50; margin-left:4px;" title="Evidencia protegida por Blockchain"></i>
+                </div>
                 <div style="font-size:10px;color:var(--text-muted);font-family:var(--font-mono)">{{ doc.uploadedBy }}</div>
               </td>
               <td class="mono">{{ doc.meterId || '—' }}</td>
@@ -207,7 +210,7 @@ export class DocumentosListComponent implements OnInit {
           this.loading = false;
         },
         error: (err) => {
-          this.error = err?.error?.message ?? 'No se pudo conectar con el servicio documental (puerto 8080).';
+          this.error = err?.error?.message ?? 'No se pudo conectar con el servicio documental (puerto 8081).';
           this.loading = false;
         },
       });

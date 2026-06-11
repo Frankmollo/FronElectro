@@ -18,6 +18,7 @@ export interface DocumentResponse {
   sizeBytes: number;
   uploadedBy: string;
   uploadedAt: string;
+  blockchainTxHash?: string;
 }
 
 export interface PresignedUrlResponse {

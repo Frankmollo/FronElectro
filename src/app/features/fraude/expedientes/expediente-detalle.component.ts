@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HurtosGraphqlService } from '../../../core/hurtos-graphql.service';
 import { AuthService } from '../../../core/auth.service';
+import { TecnicosService, TecnicoUsuario } from '../../../core/tecnicos.service';
+import { resolverUbicacionExpediente, type UbicacionGPS } from '../../../core/geolocalizacion';
 
 @Component({
   selector: 'app-expediente-detalle',
@@ -15,6 +17,16 @@ import { AuthService } from '../../../core/auth.service';
     </div>
 
     <div *ngIf="loading" class="loading-overlay"><div class="spinner"></div> CARGANDO EXPEDIENTE...</div>
+
+    <div *ngIf="!loading && loadError"
+         style="padding:16px;background:var(--danger-dim);border:1px solid var(--danger);border-radius:var(--radius-sm);color:var(--danger);font-family:var(--font-mono);font-size:12px;margin-bottom:16px">
+      {{ loadError }}
+    </div>
+
+    <div *ngIf="!loading && !loadError && !exp" class="empty-state" style="padding:40px">
+      <p>Expediente no encontrado.</p>
+      <a routerLink="/dashboard/fraude/expedientes" class="btn btn-secondary btn-sm" style="margin-top:12px">Volver al listado</a>
+    </div>
 
     <ng-container *ngIf="!loading && exp">
       <!-- HEADER EXPEDIENTE -->
@@ -43,7 +55,7 @@ import { AuthService } from '../../../core/auth.service';
               GENERAR IA
             </button>
           </div>
-          <button class="btn btn-secondary" (click)="editModal = true">
+          <button class="btn btn-secondary" (click)="abrirEdicion()">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
               <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
@@ -90,8 +102,47 @@ import { AuthService } from '../../../core/auth.service';
                   <div class="info-val">{{ exp.direccion || '—' }}</div>
                 </div>
                 <div class="form-group">
-                  <label>Sector</label>
-                  <div class="info-val">{{ exp.sector || '—' }}</div>
+                  <label>Sector / Código catastral</label>
+                  <div class="info-val mono">{{ exp.sector || '—' }}</div>
+                </div>
+                <div class="form-group" style="grid-column:1/-1" *ngIf="ubicacionTecnico as ut">
+                  <label>Ubicación GPS del técnico (móvil)</label>
+                  <div style="background:rgba(74,222,128,0.08);border:1px solid #4ade80;border-radius:var(--radius-sm);padding:12px 14px">
+                    <div class="info-val mono" style="font-size:12px;margin-bottom:6px">
+                      {{ ut.lat }}, {{ ut.lng }}
+                    </div>
+                    <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px">
+                      Registrado: {{ ut.fecha ? (ut.fecha | date:'dd/MM/yyyy HH:mm') : '—' }}
+                    </div>
+                    <a class="btn btn-primary btn-sm" [href]="ut.googleMapsUrl" target="_blank" rel="noopener">
+                      VER UBICACIÓN DEL TÉCNICO
+                    </a>
+                  </div>
+                </div>
+                <div class="form-group" style="grid-column:1/-1" *ngIf="!ubicacionTecnico">
+                  <p style="font-size:11px;color:var(--text-muted);margin:0">
+                    Sin GPS de campo registrado aún (el técnico lo guarda desde la app móvil).
+                  </p>
+                </div>
+                <div class="form-group" style="grid-column:1/-1" *ngIf="ubicacion as u">
+                  <label>Ubicación del cliente (catastral / estimada)</label>
+                  <div style="background:var(--accent-dim);border:1px solid var(--accent);border-radius:var(--radius-sm);padding:12px 14px">
+                    <div class="info-val mono" style="font-size:12px;margin-bottom:6px">
+                      {{ u.lat }}, {{ u.lng }}
+                    </div>
+                    <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px">
+                      <span *ngIf="u.distrito != null">Distrito {{ u.distrito }} · UV {{ u.uv }} · Manzano {{ u.manzano }}</span>
+                      <span *ngIf="u.fuente"> — fuente: {{ u.fuente }}</span>
+                    </div>
+                    <a class="btn btn-secondary btn-sm" [href]="u.googleMapsUrl" target="_blank" rel="noopener">
+                      IR AL PUNTO DEL CLIENTE
+                    </a>
+                  </div>
+                </div>
+                <div class="form-group" style="grid-column:1/-1" *ngIf="!ubicacion && exp.sector">
+                  <p style="font-size:11px;color:var(--text-muted);margin:0">
+                    El sector no tiene formato catastral (ej. 02.001.011.2000-1) para estimar GPS.
+                  </p>
                 </div>
                 <div class="form-group">
                   <label>Tipo de Irregularidad</label>
@@ -273,7 +324,18 @@ import { AuthService } from '../../../core/auth.service';
             </div>
             <div class="form-group">
               <label>Técnico Asignado</label>
-              <input class="form-control" [(ngModel)]="editData.tecnico_asignado">
+              <select class="form-control" [(ngModel)]="editData.tecnico_asignado"
+                      [disabled]="cargandoTecnicos">
+                <option [ngValue]="''">{{ cargandoTecnicos ? 'Cargando...' : '— Sin asignar —' }}</option>
+                <option *ngIf="tecnicoAnteriorNoEnLista" [ngValue]="editData.tecnico_asignado">
+                  {{ editData.tecnico_asignado }} (valor anterior)
+                </option>
+                <option *ngFor="let t of tecnicos" [ngValue]="t.nombre">{{ t.nombre }}</option>
+              </select>
+              <p *ngIf="errorTecnicos" class="text-small" style="margin-top:6px;color:var(--danger)">{{ errorTecnicos }}</p>
+              <p *ngIf="!cargandoTecnicos && !errorTecnicos && !tecnicos.length" class="text-muted text-small" style="margin-top:6px">
+                Crea técnicos en Admin → Usuarios (rol «Técnico de campo»).
+              </p>
             </div>
             <div class="form-group">
               <label>Fecha Inspección</label>
@@ -366,6 +428,7 @@ import { AuthService } from '../../../core/auth.service';
 export class ExpedienteDetalleComponent implements OnInit {
   exp: any = null;
   loading = true;
+  loadError: string | null = null;
   editModal = false;
   cerrarModal = false;
   notaModal = false;
@@ -377,25 +440,114 @@ export class ExpedienteDetalleComponent implements OnInit {
   generandoIA = false;
   informeIA = '';
   tipoDocActa = 'Acta de Infracción';
+  tecnicos: TecnicoUsuario[] = [];
+  cargandoTecnicos = false;
+  errorTecnicos: string | null = null;
 
-  constructor(private route: ActivatedRoute, private gql: HurtosGraphqlService, private auth: AuthService) {}
+  constructor(
+    private route: ActivatedRoute,
+    private gql: HurtosGraphqlService,
+    private auth: AuthService,
+    private tecnicosService: TecnicosService
+  ) {}
+
+  get tecnicoAnteriorNoEnLista(): boolean {
+    const nombre = this.editData.tecnico_asignado;
+    return !!nombre && !this.tecnicos.some((t) => t.nombre === nombre);
+  }
+
+  get ubicacionTecnico(): { lat: number; lng: number; fecha?: string; googleMapsUrl: string } | null {
+    if (!this.exp?.ubicacion_tecnico_lat || !this.exp?.ubicacion_tecnico_lng) return null;
+    const lat = Number(this.exp.ubicacion_tecnico_lat);
+    const lng = Number(this.exp.ubicacion_tecnico_lng);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+    return {
+      lat,
+      lng,
+      fecha: this.exp.ubicacion_tecnico_fecha,
+      googleMapsUrl:
+        this.exp.ubicacion_tecnico_maps_url || `https://www.google.com/maps?q=${lat},${lng}`,
+    };
+  }
+
+  get ubicacion(): UbicacionGPS | null {
+    if (!this.exp) return null;
+    if (this.exp.coordenadas_lat != null && this.exp.coordenadas_lng != null) {
+      const lat = Number(this.exp.coordenadas_lat);
+      const lng = Number(this.exp.coordenadas_lng);
+      if (Number.isFinite(lat) && Number.isFinite(lng)) {
+        return {
+          codigo: this.exp.codigo_catastral || this.exp.sector || '—',
+          distrito: 0,
+          uv: 0,
+          manzano: 0,
+          lat,
+          lng,
+          googleMapsUrl: this.exp.google_maps_url || `https://www.google.com/maps?q=${lat},${lng}`,
+          fuente: 'coordenadas',
+        };
+      }
+    }
+    return resolverUbicacionExpediente({
+      sector: this.exp.sector,
+      direccion: this.exp.direccion,
+    });
+  }
+
+  cargarTecnicos() {
+    this.cargandoTecnicos = true;
+    this.errorTecnicos = null;
+    this.tecnicosService.listarTecnicos().subscribe({
+      next: (lista) => {
+        this.tecnicos = lista;
+        this.cargandoTecnicos = false;
+      },
+      error: () => {
+        this.tecnicos = [];
+        this.cargandoTecnicos = false;
+        this.errorTecnicos = 'No se pudo cargar técnicos (:4001).';
+      },
+    });
+  }
+
+  abrirEdicion() {
+    this.cargarTecnicos();
+    this.editModal = true;
+  }
 
   ngOnInit() {
-    const id = this.route.snapshot.paramMap.get('id')!;
-    this.gql.getExpediente(id).subscribe({
+    this.cargarTecnicos();
+    const id = this.route.snapshot.paramMap.get('id');
+    if (!id) {
+      this.loading = false;
+      this.loadError = 'Identificador de expediente inválido.';
+      return;
+    }
+    this.gql.fetchExpediente(id).subscribe({
       next: (data) => {
-        this.exp = data;
-        this.editData = {
-          estado: data.estado, prioridad: data.prioridad,
-          tecnico_asignado: data.tecnico_asignado || '',
-          observaciones: data.observaciones || '',
-          fecha_inspeccion: data.fecha_inspeccion ? data.fecha_inspeccion.split('T')[0] : '',
-          energia_sustraida_kwh: data.energia_sustraida_kwh || null,
-          monto_recuperar: data.monto_recuperar || null,
-        };
+        if (!data) {
+          this.exp = null;
+          this.loadError = 'Expediente no encontrado.';
+        } else {
+          this.exp = data;
+          this.loadError = null;
+          this.editData = {
+            estado: data.estado, prioridad: data.prioridad,
+            tecnico_asignado: data.tecnico_asignado || '',
+            observaciones: data.observaciones || '',
+            fecha_inspeccion: data.fecha_inspeccion ? data.fecha_inspeccion.split('T')[0] : '',
+            energia_sustraida_kwh: data.energia_sustraida_kwh || null,
+            monto_recuperar: data.monto_recuperar || null,
+          };
+        }
         this.loading = false;
       },
-      error: () => { this.loading = false; },
+      error: (err) => {
+        this.loading = false;
+        this.exp = null;
+        this.loadError =
+          err?.graphQLErrors?.[0]?.message || err?.message || 'Error al cargar el expediente.';
+      },
     });
   }
 

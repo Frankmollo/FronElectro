@@ -32,6 +32,11 @@ const AUDIT_LABELS: Record<AuditAction, string> = {
         <div>
           <h1 style="font-size:22px;margin-bottom:4px">{{ doc.fileName }}</h1>
           
+          <div *ngIf="doc.blockchainTxHash" style="margin: 8px 0; padding: 8px 12px; background: #e8f5e9; border: 1px solid #4caf50; border-radius: 4px; color: #2e7d32; display: inline-block;">
+            <i class="fa-solid fa-shield-halved"></i> <strong> Evidencia protegida por Blockchain</strong>
+            <div style="font-size: 10px; font-family: monospace; margin-top: 4px; color: #1b5e20;">TxHash: {{ doc.blockchainTxHash }}</div>
+          </div>
+
           <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)">
             ID {{ doc.id }} — {{ doc.uploadedAt | date:'dd/MM/yyyy HH:mm' }}
           </div>

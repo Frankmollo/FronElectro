@@ -17,7 +17,10 @@ const EXPEDIENTE_FIELDS = gql`
   fragment ExpedienteFields on Expediente {
     id codigo numero_cuenta nombre_cliente direccion sector
     tipo_irregularidad estado prioridad fecha_apertura fecha_inspeccion fecha_cierre
-    tecnico_asignado observaciones energia_sustraida_kwh monto_recuperar createdAt
+    tecnico_asignado observaciones energia_sustraida_kwh monto_recuperar
+    coordenadas_lat coordenadas_lng google_maps_url codigo_catastral
+    ubicacion_tecnico_lat ubicacion_tecnico_lng ubicacion_tecnico_fecha ubicacion_tecnico_maps_url
+    createdAt
   }
 `;
 
@@ -247,6 +250,16 @@ export class HurtosGraphqlService {
     return this.client
       .watchQuery({ query: EXPEDIENTE_DETALLE_QUERY, variables: { id } })
       .valueChanges.pipe(map((r: any) => r.data.expediente));
+  }
+
+  fetchExpediente(id: string) {
+    return this.client
+      .query({
+        query: EXPEDIENTE_DETALLE_QUERY,
+        variables: { id },
+        fetchPolicy: 'network-only',
+      })
+      .pipe(map((r: any) => r.data.expediente));
   }
 
   getReportesExcel() {

@@ -66,7 +66,7 @@ export class UsuariosComponent implements OnInit {
 
   // Formulario nuevo usuario
   showModal = false;
-  newUser = { nombre: '', correo: '', password: '', rol: 'analista' };
+  newUser = { nombre: '', correo: '', password: '', rol: 'analista' as 'analista' | 'tecnico' };
 
   constructor(private apollo: Apollo) {}
 

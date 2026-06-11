@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HurtosGraphqlService } from '../../../core/hurtos-graphql.service';
 import { AuthService } from '../../../core/auth.service';
+import { TecnicosService, TecnicoUsuario } from '../../../core/tecnicos.service';
 
 @Component({
   selector: 'app-cuentas',
@@ -28,7 +29,7 @@ import { AuthService } from '../../../core/auth.service';
           </svg>
           EXPORTAR {{ selectedIds.length ? '(' + selectedIds.length + ')' : '' }}
         </button>
-        <button class="btn btn-primary" [disabled]="!selectedIds.length" (click)="crearExpedienteModal = true">
+        <button class="btn btn-primary" [disabled]="!selectedIds.length" (click)="abrirCrearExpediente()">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
             <polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/>
@@ -310,8 +311,23 @@ import { AuthService } from '../../../core/auth.service';
               </select>
             </div>
             <div class="form-group" style="grid-column:1/-1">
-              <label>Técnico Asignado</label>
-              <input class="form-control" [(ngModel)]="nuevoExp.tecnico_asignado" placeholder="Nombre del técnico...">
+              <label>Técnico Asignado <span style="color:var(--danger)">*</span></label>
+              <select class="form-control" [(ngModel)]="nuevoExp.tecnico_asignado" required
+                      [disabled]="cargandoTecnicos || !tecnicos.length">
+                <option [ngValue]="''" disabled>
+                  {{ cargandoTecnicos ? 'Cargando técnicos...' : '— Seleccionar técnico —' }}
+                </option>
+                <option *ngFor="let t of tecnicos" [ngValue]="t.nombre">{{ t.nombre }}</option>
+              </select>
+              <p *ngIf="errorTecnicos" class="text-small" style="margin-top:6px;color:var(--danger)">
+                {{ errorTecnicos }}
+              </p>
+              <p *ngIf="!cargandoTecnicos && !errorTecnicos && !tecnicos.length" class="text-muted text-small" style="margin-top:6px">
+                No hay técnicos. Ejecuta el seed o créalos en <strong>Admin → Usuarios</strong> (rol «Técnico de campo»).
+              </p>
+              <p *ngIf="nuevoExp.tecnico_asignado && tecnicoValido" class="text-small" style="margin-top:6px;color:var(--success)">
+                Asignado a: <strong>{{ nuevoExp.tecnico_asignado }}</strong>
+              </p>
             </div>
             <div class="form-group" style="grid-column:1/-1">
               <label>Observaciones Iniciales</label>
@@ -322,7 +338,7 @@ import { AuthService } from '../../../core/auth.service';
         </div>
         <div class="modal__footer">
           <button class="btn btn-secondary" (click)="crearExpedienteModal = false">CANCELAR</button>
-          <button class="btn btn-primary" [disabled]="creandoExp" (click)="crearExpedientes()">
+          <button class="btn btn-primary" [disabled]="creandoExp || !tecnicoValido" (click)="crearExpedientes()">
             <div *ngIf="creandoExp" class="spinner" style="width:13px;height:13px;border-width:2px;border-top-color:var(--bg-base)"></div>
             CREAR EXPEDIENTES
           </button>
@@ -345,14 +361,57 @@ export class CuentasComponent implements OnInit {
   crearExpedienteModal = false;
   creandoExp = false;
   nuevoExp = { tipo_irregularidad: 'HURTO_ENERGIA', prioridad: 'ALTA', tecnico_asignado: '', observaciones: '' };
+  tecnicos: TecnicoUsuario[] = [];
+  cargandoTecnicos = false;
+  errorTecnicos: string | null = null;
 
   actualizandoEstado = false;
 
   private filtroTimeout: any;
 
-  constructor(private gql: HurtosGraphqlService, private auth: AuthService) {}
+  constructor(
+    private gql: HurtosGraphqlService,
+    private auth: AuthService,
+    private tecnicosService: TecnicosService
+  ) {}
 
-  ngOnInit() { this.loadCuentas(); }
+  ngOnInit() {
+    this.loadCuentas();
+    this.cargarTecnicos();
+  }
+
+  get tecnicoValido(): boolean {
+    return !!this.nuevoExp.tecnico_asignado &&
+      this.tecnicos.some((t) => t.nombre === this.nuevoExp.tecnico_asignado);
+  }
+
+  cargarTecnicos() {
+    this.cargandoTecnicos = true;
+    this.errorTecnicos = null;
+    this.tecnicosService.listarTecnicos().subscribe({
+      next: (lista) => {
+        this.tecnicos = lista;
+        this.cargandoTecnicos = false;
+        if (this.nuevoExp.tecnico_asignado && !this.tecnicoValido) {
+          this.nuevoExp.tecnico_asignado = '';
+        }
+      },
+      error: () => {
+        this.tecnicos = [];
+        this.cargandoTecnicos = false;
+        this.errorTecnicos = 'No se pudo cargar técnicos. Verifique que ms-gestion-empresarial esté activo en :4001.';
+      },
+    });
+  }
+
+  resetNuevoExp() {
+    this.nuevoExp = {
+      tipo_irregularidad: 'HURTO_ENERGIA',
+      prioridad: 'ALTA',
+      tecnico_asignado: '',
+      observaciones: '',
+    };
+  }
 
   get totalPaginas() { return Math.ceil(this.total / this.porPagina); }
 
@@ -432,6 +491,14 @@ export class CuentasComponent implements OnInit {
   seleccionarYCrearExp(c: any) {
     this.cuentaDetalle = null;
     this.selectedIds = [c.id];
+    this.resetNuevoExp();
+    this.cargarTecnicos();
+    this.crearExpedienteModal = true;
+  }
+
+  abrirCrearExpediente() {
+    this.resetNuevoExp();
+    this.cargarTecnicos();
     this.crearExpedienteModal = true;
   }
 
@@ -445,18 +512,17 @@ export class CuentasComponent implements OnInit {
   }
 
   crearExpedientes() {
-    if (!this.selectedIds.length) return;
+    if (!this.selectedIds.length || !this.tecnicoValido) return;
     this.creandoExp = true;
     const cuentas = this.cuentas.filter((c) => this.selectedIds.includes(c.id));
     const usuario = this.auth.getCurrentUser()?.nombre || 'sistema';
     const creates = cuentas.map((c) =>
       this.gql.crearExpediente({
-        ...this.nuevoExp,
-        cuenta_sospechosa_id: c.id,
-        numero_cuenta: c.numero_cuenta,
-        nombre_cliente: c.nombre_cliente,
-        direccion: c.direccion,
-        sector: c.sector,
+        cuenta_id: c.id,
+        tipo_irregularidad: this.nuevoExp.tipo_irregularidad,
+        prioridad: this.nuevoExp.prioridad,
+        observaciones: this.nuevoExp.observaciones,
+        tecnico_asignado: this.nuevoExp.tecnico_asignado,
         usuario: usuario,
       }).toPromise()
     );

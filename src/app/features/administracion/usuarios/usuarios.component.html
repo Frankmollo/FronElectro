@@ -1,10 +1,10 @@
 <div class="page-header header-flex">
   <div>
     <h2><i class="fa-solid fa-user-shield" style="color: var(--accent-amber);"></i> GESTIÓN <span style="color: var(--accent-amber);">DE ACCESOS Y ROLES</span></h2>
-    <p class="subtitle">Asigna a los Analistas de Fraude a sus distritos correspondientes.</p>
+    <p class="subtitle">Crea analistas de fraude o técnicos de campo (app móvil).</p>
   </div>
   <button class="btn-amber" (click)="abrirModal()">
-    <i class="fa-solid fa-user-plus"></i> Nuevo Analista
+    <i class="fa-solid fa-user-plus"></i> Nuevo Usuario
   </button>
 </div>
 
@@ -35,6 +35,7 @@
         </td>
         <td>
           <span class="badge badge-meter" *ngIf="usuario.rol === 'analista'">Analista</span>
+          <span class="badge badge-outline" style="color:var(--primary-cyan); border-color:var(--primary-cyan);" *ngIf="usuario.rol === 'tecnico'">Técnico</span>
           <span class="badge badge-outline" style="color:var(--accent-amber); border-color:var(--accent-amber);" *ngIf="usuario.rol === 'maestro'">Maestro</span>
         </td>
         <td>
@@ -46,7 +47,7 @@
           </div>
         </td>
         <td>
-          <div class="assign-form" *ngIf="usuario.rol !== 'maestro'">
+          <div class="assign-form" *ngIf="usuario.rol === 'analista'">
             <select class="glass-input small-input" [(ngModel)]="selectedDistrito[usuario.id]">
               <option value="" disabled selected>Selecciona un Distrito...</option>
               <option *ngFor="let dist of distritos" [value]="dist.id">{{ dist.nombre }}</option>
@@ -58,6 +59,9 @@
           <span *ngIf="usuario.rol === 'maestro'" class="text-muted text-small">
             Tiene acceso global
           </span>
+          <span *ngIf="usuario.rol === 'tecnico'" class="text-muted text-small">
+            Acceso app móvil de campo
+          </span>
         </td>
       </tr>
     </tbody>
@@ -68,7 +72,7 @@
 <div class="modal-backdrop" *ngIf="showModal" (click)="cerrarModal()">
   <div class="modal-content glass-panel" (click)="$event.stopPropagation()">
     <div class="modal-header">
-      <h3>Crear Nuevo Analista</h3>
+      <h3>Crear Nuevo Usuario</h3>
       <button class="close-btn" (click)="cerrarModal()"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="modal-body">
@@ -83,6 +87,13 @@
       <div class="form-group">
         <label>Contraseña</label>
         <input type="password" class="glass-input" [(ngModel)]="newUser.password" placeholder="Mínimo 6 caracteres">
+      </div>
+      <div class="form-group">
+        <label>Rol</label>
+        <select class="glass-input" [(ngModel)]="newUser.rol">
+          <option value="analista">Analista de fraude (portal web)</option>
+          <option value="tecnico">Técnico de campo (app móvil)</option>
+        </select>
       </div>
     </div>
     <div class="modal-footer">

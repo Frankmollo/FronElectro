@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, Subscription } from 'rxjs';
 import { HurtosGraphqlService } from '../../../core/hurtos-graphql.service';
+import { TecnicosService, TecnicoUsuario } from '../../../core/tecnicos.service';
 
 @Component({
   selector: 'app-expedientes',
@@ -60,8 +61,10 @@ import { HurtosGraphqlService } from '../../../core/hurtos-graphql.service';
         </div>
         <div class="form-group">
           <label>Técnico</label>
-          <input class="form-control" [(ngModel)]="filtro.tecnico" (ngModelChange)="onFiltroChange()"
-                 placeholder="Nombre técnico...">
+          <select class="form-control" [(ngModel)]="filtro.tecnico" (ngModelChange)="onFiltroChange()">
+            <option value="">— Todos —</option>
+            <option *ngFor="let t of tecnicos" [value]="t.nombre">{{ t.nombre }}</option>
+          </select>
         </div>
       </div>
     </div>
@@ -102,7 +105,7 @@ import { HurtosGraphqlService } from '../../../core/hurtos-graphql.service';
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let exp of expedientes">
+            <tr *ngFor="let exp of expedientes" class="row-clickable" [routerLink]="['/dashboard/fraude/expedientes', exp.id]">
               <td class="mono primary">{{ exp.codigo }}</td>
               <td class="mono">{{ exp.numero_cuenta }}</td>
               <td>
@@ -126,7 +129,7 @@ import { HurtosGraphqlService } from '../../../core/hurtos-graphql.service';
                   [style.color]="exp.energia_sustraida_kwh ? 'var(--danger)' : 'var(--text-muted)'">
                 {{ exp.energia_sustraida_kwh ? (exp.energia_sustraida_kwh | number:'1.0-0') : '—' }}
               </td>
-              <td>
+              <td class="actions-cell" (click)="$event.stopPropagation()">
                 <a [routerLink]="['/dashboard/fraude/expedientes', exp.id]" class="btn btn-ghost btn-sm" title="Ver detalle">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
@@ -162,21 +165,35 @@ import { HurtosGraphqlService } from '../../../core/hurtos-graphql.service';
       </ng-container>
     </div>
   `,
+  styles: [`
+    .row-clickable { cursor: pointer; }
+    .row-clickable:hover { background: rgba(245, 166, 35, 0.06); }
+    .actions-cell { width: 48px; text-align: center; }
+  `],
 })
 export class ExpedientesComponent implements OnInit, OnDestroy {
   expedientes: any[] = [];
   loading = true;
   loadError: string | null = null;
   filtro: any = { busqueda: '', estado: '', prioridad: '', tipo_irregularidad: '', tecnico: '' };
+  tecnicos: TecnicoUsuario[] = [];
   pagina = 1;
   porPagina = 20;
   total = 0;
   private filtroTimeout: any;
   private navSub?: Subscription;
 
-  constructor(private gql: HurtosGraphqlService, private router: Router) {}
+  constructor(
+    private gql: HurtosGraphqlService,
+    private router: Router,
+    private tecnicosService: TecnicosService
+  ) {}
 
   ngOnInit() {
+    this.tecnicosService.listarTecnicos().subscribe({
+      next: (lista) => { this.tecnicos = lista; },
+      error: () => { this.tecnicos = []; },
+    });
     this.loadExpedientes();
     this.navSub = this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
